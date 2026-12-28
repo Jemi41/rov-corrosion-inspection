@@ -43,9 +43,8 @@ class Settings:
 
     hue_low: int = 170            # OpenCV hue runs 0-179. Red wraps around 0,
     hue_high: int = 20            # so the rust range is 170-179 and 0-20.
-    sat_min: int = 110            # below this the pixel is too grey to be rust
+    sat_min: int = 110            # below this it is too grey to be rust, or is glare
     val_min: int = 35             # below this it is too dark to judge
-    val_max: int = 225            # above this it is probably glare
     kernel_size: int = 5          # structuring element for the morphology
     min_area_percent: float = 0.05  # drop regions smaller than this % of the image
 
@@ -191,7 +190,7 @@ def segment_rust(f, s):
         hue_ok = (h >= s.hue_low) | (h <= s.hue_high)
     else:
         hue_ok = (h >= s.hue_low) & (h <= s.hue_high)
-    rust = hue_ok & (sat >= s.sat_min) & (val >= s.val_min) & (val <= s.val_max)
+    rust = hue_ok & (sat >= s.sat_min) & (val >= s.val_min)
     mask = rust.astype(np.uint8) * 255
 
     # Opening removes isolated specks, then closing fills small holes.
