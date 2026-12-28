@@ -30,7 +30,10 @@ let latest = 0;        // number of the newest request
 let busy = false, again = false;
 let pick = 0;          // number of the newest image choice
 
-const worker = new Worker("worker.js", { type: "module" });
+// Browsers keep old copies of files for a while. Raise this number here and in
+// index.html after changing a file, so visitors never mix old and new versions.
+const VERSION = 2;
+const worker = new Worker(`worker.js?v=${VERSION}`, { type: "module" });
 const say = (text) => { $("notice").textContent = text; };
 
 worker.onmessage = ({ data }) => {
@@ -45,7 +48,7 @@ worker.onmessage = ({ data }) => {
   if (data.id !== latest) return;
   if (data.type === "error") {
     console.error(data.text);
-    return say("This image could not be processed. Try another photo.");
+    return say("This image could not be processed. Reload the page and try again, or use another photo.");
   }
   say("");
   result = data;
