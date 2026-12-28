@@ -32,11 +32,23 @@ let pick = 0;          // number of the newest image choice
 
 // Browsers keep old copies of files for a while. Raise this number here and in
 // index.html after changing a file, so visitors never mix old and new versions.
-const VERSION = 7;
-const worker = new Worker(`worker.js?v=${VERSION}`, { type: "module" });
+const VERSION = 11;
+const ROOT = "./";      // where worker.js, python/ and samples/ are
+let worker = null;
 const say = (text) => { $("notice").textContent = text; };
 
-worker.onmessage = ({ data }) => {
+// Python is a large download, so it starts only when the visitor is close to the tool.
+function startPython() {
+  if (worker) return;
+  worker = new Worker(`${ROOT}worker.js?v=${VERSION}`, { type: "module" });
+  worker.onmessage = receive;
+  worker.onerror = () => {
+    engine = "failed";
+    say("Python could not start in this browser. Try the latest Chrome, Edge, Safari or Firefox.");
+  };
+}
+
+function receive({ data }) {
   if (data.type === "status") return say(`${data.text} The first visit downloads about 27 MB.`);
   if (data.type === "ready") { engine = "ready"; return process(); }
   if (data.type === "failed") {
@@ -55,11 +67,8 @@ worker.onmessage = ({ data }) => {
   drawSteps();
   drawStage();
   drawTables();
-};
-worker.onerror = () => {
-  engine = "failed";
-  say("Python could not start in this browser. Try the latest Chrome, Edge or Firefox.");
-};
+  if (photo.fresh) { photo.fresh = false; sweep(); }
+}
 
 // Only one image is processed at a time. Changes made meanwhile are combined.
 function process() {
@@ -102,7 +111,7 @@ async function usePhoto(source, name, maskSource) {
     const canvas = await toCanvas(source);
     const mask = maskSource ? await toCanvas(maskSource, canvas) : null;
     if (mine !== pick) return false;       // a newer choice was made meanwhile
-    photo = { name, canvas, mask };
+    photo = { name, canvas, mask, fresh: true };
   } catch {
     if (mine === pick) say("That file could not be opened. Choose a JPG, PNG or WebP image.");
     return false;
@@ -349,26 +358,57 @@ $("reset").onclick = () => {
   process();
 };
 
-$("split").oninput = (e) => stage.style.setProperty("--split", `${e.target.value}%`);
+function setSplit(value) {
+  $("split").value = value;
+  stage.style.setProperty("--split", `${value}%`);
+}
+let sweeping = 0;
+$("split").oninput = (e) => { cancelAnimationFrame(sweeping); setSplit(e.target.value); };
+
+// When a new photo is ready, the line moves across it once to show the change.
+function sweep() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  cancelAnimationFrame(sweeping);
+  const begin = performance.now();
+  const move = (now) => {
+    const t = Math.min(1, (now - begin) / 1500);
+    setSplit(100 - 55 * (1 - (1 - t) ** 3));
+    if (t < 1) sweeping = requestAnimationFrame(move);
+  };
+  sweeping = requestAnimationFrame(move);
+}
 $("show").onchange = $("show-truth").onchange = () => { if (photo) drawStage(); };
 
-const samples = await fetch(`samples/samples.json?v=${VERSION}`).then((r) => r.json());
+const samples = await fetch(`${ROOT}samples/samples.json?v=${VERSION}`).then((r) => r.json());
 $("sample").append(new Option("Your own photo", "", false, false));
 $("sample").options[0].hidden = true;
 samples.forEach((s, n) => $("sample").append(new Option(s.title, n)));
 function useSample(n) {
   const s = samples[n];
   $("credit").textContent = s.credit;
-  usePhoto(`samples/${s.file}`, s.file.replace(/\.[^.]+$/, ""), s.mask && `samples/${s.mask}`);
+  usePhoto(`${ROOT}samples/${s.file}`, s.file.replace(/\.[^.]+$/, ""), s.mask && `${ROOT}samples/${s.mask}`);
 }
 $("sample").onchange = (e) => useSample(e.target.value);
 
-// The report links to a test image with an address such as ./#sample=real-pier-pile
+// Other parts of the site link to a test image with an address such as #sample=real-pier-pile
 function sampleFromAddress() {
-  const name = location.hash.replace("#sample=", "");
-  const n = samples.findIndex((s) => name && s.file.includes(`${name}.`));
-  return Math.max(n, 0);
+  const name = location.hash.startsWith("#sample=") && location.hash.slice(8);
+  return name ? samples.findIndex((s) => s.file.includes(`${name}.`)) : -1;
 }
-const first = sampleFromAddress();
-$("sample").value = first;
-useSample(first);
+function openSample() {
+  const n = sampleFromAddress();
+  if (n < 0) return false;
+  $("sample").value = n;
+  useSample(n);
+  $("tool").scrollIntoView();
+  startPython();
+  return true;
+}
+addEventListener("hashchange", openSample);
+if (!openSample()) {
+  $("sample").value = "1";                 // the same wreck as in the explanation above
+  useSample(1);
+}
+new IntersectionObserver((entries, watcher) => {
+  if (entries.some((e) => e.isIntersecting)) { startPython(); watcher.disconnect(); }
+}, { rootMargin: "900px" }).observe($("tool"));

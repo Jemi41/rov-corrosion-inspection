@@ -1,18 +1,20 @@
 /* The report page. Colours, type and buttons come from style.css. */
 
-.cover { max-width: none; padding: clamp(2.5rem, 7vw, 6rem) 0 clamp(2rem, 5vw, 4rem); background: var(--sea); color: #fff; }
-.cover > div { max-width: 84rem; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2.5rem); }
-.cover h1 { max-width: 19em; margin-bottom: 1.6rem; color: #fff; font-size: clamp(1.8rem, 4.6vw, 3.6rem); }
+.cover { position: relative; overflow: hidden; display: grid; align-items: end; min-height: min(86vh, 54rem); background: var(--night); color: #fff; }
+.cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 40%; opacity: .72; }
+.cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(3 3 28 / .25), rgb(3 3 28 / .55) 40%, var(--night) 92%); }
+.cover > div { position: relative; z-index: 1; width: 100%; max-width: 84rem; margin: 0 auto; padding: 9rem var(--side) 2.5rem; }
+.cover h1 { max-width: 17em; margin: 0 0 1.4rem; font-size: clamp(2rem, 4.8vw, 4.4rem); }
 .cover p { margin: 0 0 1rem; }
 .cover p:last-child { margin: 0; }
-.members { display: flex; flex-wrap: wrap; gap: .8rem 3rem; margin: 1.6rem 0; padding: 0; list-style: none; font-size: 1.1rem; }
-.members strong { font-weight: 680; }
+.members { display: flex; flex-wrap: wrap; gap: .8rem 3rem; margin: 1.6rem 0; padding: 0; list-style: none; font-size: 1.15rem; }
+.members strong { font-weight: 700; }
 
-.layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); max-width: 84rem; margin: 0 auto; padding: 2.5rem clamp(1rem, 3vw, 2.5rem) 3rem; align-items: start; }
+.layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); max-width: 84rem; margin: 0 auto; padding: 3.5rem var(--side) 5rem; align-items: start; }
 .layout main { max-width: 54rem; margin: 0; padding: 0; }
 
 /* Contents ---------------------------------------------------------------- */
-.contents { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; font-size: .92rem; line-height: 1.35; }
+.contents { position: sticky; top: 4.5rem; max-height: calc(100vh - 6rem); overflow-y: auto; font-size: .92rem; line-height: 1.35; }
 .contents .button { margin: 0 0 1.2rem; }
 .contents summary { color: var(--sea); font-size: 1.1rem; font-weight: 700; cursor: pointer; }
 .contents ol { margin: .6rem 0 0; padding: 0; list-style: none; }
@@ -20,12 +22,13 @@
 .contents a { display: block; padding: .16rem 0; text-decoration: none; }
 .contents > details > ol > li > a { font-weight: 650; }
 .contents a:hover { text-decoration: underline; }
+.contents a.here { margin-left: -.7rem; padding-left: .45rem; border-left: .25rem solid var(--sea); color: var(--sea); font-weight: 700; }
 
 /* Text -------------------------------------------------------------------- */
-.layout h2 { margin: 3.5rem 0 1rem; font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 740; }
+.layout h2 { margin: 5rem 0 1.2rem; color: var(--sea); font-size: clamp(1.8rem, 3.6vw, 2.9rem); }
 .layout section:first-child h2 { margin-top: 0; }
 .layout h3 { margin: 2.2rem 0 .6rem; color: var(--sea); font-size: 1.2rem; font-weight: 680; line-height: 1.25; }
-.layout h2, .layout h3, .layout figure, .layout .scroll, .equation, .references li { scroll-margin-top: 1.5rem; }
+.layout h2, .layout h3, .layout figure, .layout .scroll, .equation, .references li { scroll-margin-top: 4.5rem; }
 main p, main li { max-width: 72ch; line-height: 1.6; }
 main p { margin: 0 0 1rem; }
 main ol, main ul { margin: 0 0 1.2rem; padding-left: 1.5rem; }
@@ -42,7 +45,23 @@ figure { margin: 1.8rem 0 2rem; }
 figure img { display: block; width: 100%; height: auto; background: #fff; }
 figcaption, caption { color: var(--quiet); font-size: .94rem; line-height: 1.45; text-align: left; }
 figcaption { max-width: 72ch; margin-top: .6rem; }
-.try { white-space: nowrap; }
+.try { white-space: nowrap; font-weight: 620; color: var(--sea); }
+.zoom { position: relative; display: block; overflow: hidden; background: #cfdedb; cursor: zoom-in; }
+/* A figure is uncovered from left to right the first time it is reached. */
+.moving .zoom img { clip-path: inset(0 100% 0 0); transition: clip-path .8s cubic-bezier(.5, .1, .2, 1); }
+.moving .zoom.seen img { clip-path: inset(0); }
+/* The flowchart fills in as the reader scrolls down it. */
+.moving .flow li, .moving .flow .bypass { opacity: .25; transition: opacity .4s; }
+.moving .flow .seen { opacity: 1; }
+
+#viewer { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: calc(.8rem + env(safe-area-inset-top)) 0 1rem; border: 0; background: var(--night); color: #fff; }
+#viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .8rem; }
+#viewer form { padding: 0 var(--side); text-align: right; }
+#viewer p { margin: 0; padding: 0 var(--side); font-size: .95rem; }
+/* On a phone the picture is wider than the screen, so its details can be read by sliding it. */
+.viewer-scroll { display: grid; overflow: auto; align-items: center; justify-items: center; }
+.viewer-scroll img { width: min(100vw, 1800px); min-width: 52rem; height: auto; background: #fff; }
+@media (min-width: 62rem) { .viewer-scroll img { min-width: 0; width: auto; max-width: 96vw; max-height: 100%; } }
 .layout .scroll { margin: 1.4rem 0 1.8rem; }
 caption { padding: 0 0 .5rem; background: var(--shallows); }
 .layout th, .layout td { white-space: normal; text-align: left; vertical-align: top; line-height: 1.4; }
@@ -88,9 +107,15 @@ code { font-family: "Courier New", Courier, monospace; }
 @media print {
   @page { size: A4; margin: 2cm; }
   body { background: #fff; font-size: 10.5pt; }
-  .site, footer, .contents .button, .try { display: none; }
-  .cover { min-height: 24cm; display: grid; align-content: center; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .cover > div { padding: 0 1.5cm; }
+  .site, footer, .contents .button, .try, #viewer { display: none; }
+  .cover { min-height: 24cm; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .cover > div { padding: 0 1.5cm 2cm; }
+  .members { display: block; }
+  .members li { margin-bottom: .6rem; }
+  .layout h2 { margin-top: 1.5rem; }
+  .moving .zoom img { clip-path: none; }
+  .moving .flow li, .moving .flow .bypass { opacity: 1; }
+  .contents a.here { margin: 0; padding-left: 0; border: 0; }
   .layout { display: block; padding: 0; }
   .contents { position: static; max-height: none; break-after: page; }
   .layout main { max-width: none; }
@@ -101,4 +126,3 @@ code { font-family: "Courier New", Courier, monospace; }
   .scroll, pre { overflow: visible; }
   pre { white-space: pre-wrap; font-size: 8.5pt; border: 1px solid var(--line); }
 }
-@media print { .members { display: block; } .members li { margin-bottom: .6rem; } }

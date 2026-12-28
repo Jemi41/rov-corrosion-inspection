@@ -42,8 +42,10 @@ flowchart TD
 | `python/evaluate.py` | Runs a folder of images and saves pictures and a table for the report. |
 | `python/make_test_images.py` | Draws the simulated test images. |
 | `python/web.py` | Passes images between the page and `pipeline.py`. |
-| `index.html`, `style.css`, `app.js`, `worker.js` | The inspection tool. |
-| `report.html`, `report.css`, `report/` | The report and its figures. |
+| `python/make_page_images.py` | Makes the pictures in `media/` for the home page. |
+| `index.html`, `style.css`, `motion.js` | The home page and its scroll animations. |
+| `app.js`, `worker.js` | The inspection tool on the home page. |
+| `report.html`, `report.css`, `report.js`, `report/` | The report and its figures. |
 | `samples/` | Test images. Real ROV photos are in `samples/real/`. |
 | `tests/` | Automatic checks. |
 | `vendor/pyodide/` | Python, NumPy and OpenCV for the browser. Not written by us. |

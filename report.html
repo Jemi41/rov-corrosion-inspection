@@ -6,14 +6,20 @@
 <title>Report: Underwater Image Dehazing and Suspected Corrosion Segmentation for ROV Inspection</title>
 <meta name="description" content="Group assignment report for BERR 4723 Digital Image Processing: enhancing hazy underwater photos and outlining suspected corrosion.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%230c3b43' d='M0 0h16v32H0z'/><path fill='%23ffd21f' d='M16 0h16v32H16z'/></svg>">
+<meta name="theme-color" content="#03031c">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=7">
-<link rel="stylesheet" href="report.css?v=8">
+<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="report.css?v=11">
+<script type="module" src="report.js?v=11"></script>
 </head>
 <body>
-<nav class="site" aria-label="Website"><a href="./">Inspection tool</a> <a href="report.html" aria-current="page">Report</a></nav>
+<nav class="site" aria-label="Website">
+  <a href="./#how">How it works</a> <a href="./#tool">Try it</a> <a href="./#accuracy">Results</a> <a href="report.html" aria-current="page">Report</a>
+  <span class="progress" aria-hidden="true"></span>
+</nav>
 
 <header class="cover">
+  <img src="media/wreck-enhanced.jpg" width="1600" height="900" alt="">
   <div>
     <h1>Underwater Image Dehazing and Suspected Corrosion Segmentation for ROV Inspection</h1>
     <p>Part I: Group Assignment, BERR 4723 Digital Image Processing<br>Group 6, Section 3</p>
@@ -150,7 +156,7 @@
 </tbody></table></div>
 <p>Morphological opening with a 5 × 5 ellipse then removes isolated specks, and closing fills small holes. Connected regions smaller than 0.05% of the image are removed. <a href="#figure-2">Figure 2</a> shows the effect: the mask goes from 50 separate regions to 18, and then to 10.</p>
 <figure id="figure-2">
-<a href="report/figure-2-mask-cleaning.png"><img src="report/figure-2-mask-cleaning.png" width="1800" height="442" loading="lazy" alt="Three black and white masks. Raw threshold: many specks and holes. After opening and closing: fewer, solid regions. After the area filter: ten regions remain."></a>
+<a class="zoom" href="report/figure-2-mask-cleaning.png"><img src="report/figure-2-mask-cleaning.png" width="1800" height="442" loading="lazy" alt="Three black and white masks. Raw threshold: many specks and holes. After opening and closing: fewer, solid regions. After the area filter: ten regions remain."></a>
 <figcaption>Figure 2. Cleaning the mask of the light haze test image. White is suspected corrosion.</figcaption>
 </figure>
 
@@ -261,7 +267,7 @@ def gray_world(f, max_gain):
 <h3 id="website">4.6 Website</h3>
 <p>The website runs the same Python code inside the browser using Pyodide, so it needs no server and photos stay on the user’s device. The user can upload a photo, drag a line between the original and enhanced images, view each step, adjust the thresholds, and download the region measurements.</p>
 <figure id="figure-3">
-<a href="report/figure-3-website.jpg"><img src="report/figure-3-website.jpg" width="2470" height="1230" loading="lazy" alt="Screenshot of the inspection website. A pier pile is green and hazy on the left of a dividing line, and clearer with yellow outlines on the right."></a>
+<a class="zoom" href="report/figure-3-website.jpg?v=11"><img src="report/figure-3-website.jpg?v=11" width="2261" height="1746" loading="lazy" alt="Screenshot of the inspection website. A pier pile is green and hazy on the left of a dividing line, and clearer with yellow outlines on the right."></a>
 <figcaption>Figure 3. The website comparing the original (left) with the enhanced image and suspected corrosion (right). Photo: Anthony Buckley <a class="cite" href="#ref-9">[9]</a>, CC BY-SA 2.0, processed.</figcaption>
 </figure>
 </section>
@@ -272,12 +278,12 @@ def gray_world(f, max_gain):
 <h3 id="real-photo-step-by-step">5.1 Real photo: step by step</h3>
 <p><a href="#figure-4">Figure 4</a> shows a real photo after each step. Colour correction removes the green cast, dehazing separates the pile from the water, and CLAHE brings out the surface texture.</p>
 <figure id="figure-4">
-<a href="report/figure-4-pier-steps.jpg"><img src="report/figure-4-pier-steps.jpg" width="1800" height="1006" loading="lazy" alt="The pier photo after each step: from a green, hazy original to a clearer image with natural colours and visible surface texture."></a>
+<a class="zoom" href="report/figure-4-pier-steps.jpg"><img src="report/figure-4-pier-steps.jpg" width="1800" height="1006" loading="lazy" alt="The pier photo after each step: from a green, hazy original to a clearer image with natural colours and visible surface texture."></a>
 <figcaption>Figure 4. Each processing step on a real photo of a pier pile. Photo: Anthony Buckley <a class="cite" href="#ref-9">[9]</a>, CC BY-SA 2.0, processed. <a class="try" href="./#sample=real-pier-pile">Try this photo in the inspection tool</a></figcaption>
 </figure>
 <p>The grey-level standard deviation rose from 18.2 to 32.4 and the entropy from 6.19 to 7.01 bits. <a href="#figure-5">Figure 5</a> shows the wider spread of grey levels, which means higher contrast.</p>
 <figure id="figure-5">
-<a href="report/figure-5-pier-histograms.png"><img src="report/figure-5-pier-histograms.png" width="1650" height="625" loading="lazy" alt="Two histograms. Grey levels sit in a narrow peak in the original and spread over a wider range after enhancement."></a>
+<a class="zoom" href="report/figure-5-pier-histograms.png"><img src="report/figure-5-pier-histograms.png" width="1650" height="625" loading="lazy" alt="Two histograms. Grey levels sit in a narrow peak in the original and spread over a wider range after enhancement."></a>
 <figcaption>Figure 5. Grey-level histograms of the pier photo before and after enhancement.</figcaption>
 </figure>
 <p>The detector outlined nothing in the original and 11.8% of the enhanced image. This shows that enhancement changes what the detector can see. It does not show that all of this area is corrosion, because the pile is covered in marine growth and nobody has marked the true corrosion.</p>
@@ -285,15 +291,15 @@ def gray_world(f, max_gain):
 <h3 id="simulated-images">5.2 Simulated images</h3>
 <p><a href="#figure-6">Figures 6 to 8</a> show the simulated images, and <a href="#table-3">Table 3</a> gives their scores. <strong>These scores show that the method works under controlled conditions. They are not the accuracy on real photos.</strong></p>
 <figure id="figure-6">
-<a href="report/figure-6-light-haze.jpg"><img src="report/figure-6-light-haze.jpg" width="1800" height="1280" loading="lazy" alt="Simulated steel plate in light haze: the original, the result of each step, the detected corrosion and the true corrosion, which match closely."></a>
+<a class="zoom" href="report/figure-6-light-haze.jpg"><img src="report/figure-6-light-haze.jpg" width="1800" height="1280" loading="lazy" alt="Simulated steel plate in light haze: the original, the result of each step, the detected corrosion and the true corrosion, which match closely."></a>
 <figcaption>Figure 6. Simulated image with light haze. <a class="try" href="./#sample=sim-1-light-haze">Try this image in the inspection tool</a></figcaption>
 </figure>
 <figure id="figure-7">
-<a href="report/figure-7-heavy-haze.jpg"><img src="report/figure-7-heavy-haze.jpg" width="1800" height="1280" loading="lazy" alt="Simulated steel plate in heavy haze: most rust is detected after enhancement, but an area on the right is missed."></a>
+<a class="zoom" href="report/figure-7-heavy-haze.jpg"><img src="report/figure-7-heavy-haze.jpg" width="1800" height="1280" loading="lazy" alt="Simulated steel plate in heavy haze: most rust is detected after enhancement, but an area on the right is missed."></a>
 <figcaption>Figure 7. Simulated image with heavy haze. Some rust on the right is missed. <a class="try" href="./#sample=sim-2-heavy-haze">Try this image in the inspection tool</a></figcaption>
 </figure>
 <figure id="figure-8">
-<a href="report/figure-8-no-corrosion.jpg"><img src="report/figure-8-no-corrosion.jpg" width="1800" height="638" loading="lazy" alt="Simulated steel plate with green-brown growth and no rust. Nothing is outlined."></a>
+<a class="zoom" href="report/figure-8-no-corrosion.jpg"><img src="report/figure-8-no-corrosion.jpg" width="1800" height="638" loading="lazy" alt="Simulated steel plate with green-brown growth and no rust. Nothing is outlined."></a>
 <figcaption>Figure 8. Simulated control image with no corrosion. <a class="try" href="./#sample=sim-3-no-corrosion">Try this image in the inspection tool</a></figcaption>
 </figure>
 <div class="scroll" id="table-3" tabindex="0" role="region" aria-label="Table 3"><table class="numeric">
@@ -318,7 +324,7 @@ def gray_world(f, max_gain):
 <h3 id="contribution-of-each-step">5.3 Contribution of each step</h3>
 <p>To see which steps matter, the detector was run after every step (<a href="#figure-9">Figure 9</a>), and again with one step removed at a time (<a href="#table-4">Table 4</a>).</p>
 <figure id="figure-9">
-<a href="report/figure-9-iou-by-step.png"><img src="report/figure-9-iou-by-step.png" width="1650" height="650" loading="lazy" alt="Chart of IoU after each step for light and heavy haze. The values are discussed in the text below."></a>
+<a class="zoom" href="report/figure-9-iou-by-step.png"><img src="report/figure-9-iou-by-step.png" width="1650" height="650" loading="lazy" alt="Chart of IoU after each step for light and heavy haze. The values are discussed in the text below."></a>
 <figcaption>Figure 9. IoU on the simulated images after each step.</figcaption>
 </figure>
 <div class="scroll" id="table-4" tabindex="0" role="region" aria-label="Table 4"><table class="numeric">
@@ -349,7 +355,7 @@ def gray_world(f, max_gain):
 </tbody></table></div>
 <p>Photo 6 has no score because its rust is too speckled to outline. Photo 8 is the control with no rust.</p>
 <figure id="figure-10">
-<a href="report/figure-10-real-rov-photos.jpg"><img src="report/figure-10-real-rov-photos.jpg" width="1800" height="1182" loading="lazy" alt="Three rows of ROV photos, each showing the original, the detected areas in yellow and the marked rust in white. Photo 3 finds part of the rust, photo 4 finds the streaks and extra steel, and photo 7 outlines sand."></a>
+<a class="zoom" href="report/figure-10-real-rov-photos.jpg"><img src="report/figure-10-real-rov-photos.jpg" width="1800" height="1182" loading="lazy" alt="Three rows of ROV photos, each showing the original, the detected areas in yellow and the marked rust in white. Photo 3 finds part of the rust, photo 4 finds the streaks and extra steel, and photo 7 outlines sand."></a>
 <figcaption>Figure 10. Real ROV photos. Top: best result (photo 3). Middle: rust streaks found, but too much outlined (photo 4). Bottom: failure on sand (photo 7). Photos: NOAA Ocean Exploration <a class="cite" href="#ref-10">[10]</a>, processed. <a class="try" href="./#sample=noaa-3-nevada-mast">Try photo 3 in the inspection tool</a></figcaption>
 </figure>
 <ul>
@@ -417,13 +423,18 @@ def gray_world(f, max_gain):
 </main>
 </div>
 
-<footer>
-  <p><a href="./">Open the inspection tool</a></p>
+<footer class="end">
+  <div class="wrap">
+    <h2 class="big">See it work</h2>
+    <p class="lead">Try the processing on one of our test photos or on your own.</p>
+    <p><a class="button light" href="./#tool">Open the inspection tool</a></p>
+  </div>
 </footer>
-<script>
-  document.getElementById("print").onclick = () => window.print();
-  // On small screens the contents list starts closed, so the report itself comes first.
-  if (matchMedia("(max-width: 62rem)").matches) document.querySelector(".contents details").open = false;
-</script>
+
+<dialog id="viewer" aria-label="Figure">
+  <form method="dialog"><button class="button light">Close</button></form>
+  <div class="viewer-scroll"><img alt=""></div>
+  <p></p>
+</dialog>
 </body>
 </html>

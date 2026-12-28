@@ -149,7 +149,7 @@ let shown = SCORES[1][1][0], view = "found";
 
 function address(file, kind) {
   if (kind !== "original") return `media/${file}-${kind}.jpg`;
-  return file.startsWith("sim") ? `../samples/${file}.png` : `../samples/real/${file}.jpg`;
+  return file.startsWith("sim") ? `samples/${file}.png` : `samples/real/${file}.jpg`;
 }
 function showProof() {
   const [name, file, score, note] = shown;
