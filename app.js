@@ -16,10 +16,10 @@ const CONTROLS = [
   ["haze_strength", "Haze removed", 0, 1, 0.05, "Too much makes the image dark and noisy."],
   ["clahe_clip", "Local contrast", 1, 6, 0.5, "Higher shows more detail and more noise."],
   ["hue_high", "Rust hue limit", 5, 35, 1, "Red is 0, orange about 15, yellow about 30."],
-  ["sat_min", "Minimum saturation", 20, 200, 5, "Raise it if grey areas are outlined."],
+  ["sat_min", "Minimum saturation", 20, 200, 5, "Raise it if sand or grey areas are outlined."],
   ["min_area_percent", "Smallest region (% of image)", 0, 1, 0.05, "Regions smaller than this are ignored."],
 ];
-const DEFAULTS = { red_strength: 1, haze_strength: 0.8, clahe_clip: 2, hue_high: 20, sat_min: 80, min_area_percent: 0.05 };
+const DEFAULTS = { red_strength: 1, haze_strength: 0.8, clahe_clip: 2, hue_high: 20, sat_min: 110, min_area_percent: 0.05 };
 
 const settings = { ...DEFAULTS };
 let photo = null;      // { name, canvas, mask }
@@ -32,7 +32,7 @@ let pick = 0;          // number of the newest image choice
 
 // Browsers keep old copies of files for a while. Raise this number here and in
 // index.html after changing a file, so visitors never mix old and new versions.
-const VERSION = 2;
+const VERSION = 3;
 const worker = new Worker(`worker.js?v=${VERSION}`, { type: "module" });
 const say = (text) => { $("notice").textContent = text; };
 

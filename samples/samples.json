@@ -1,5 +1,6 @@
 [
-  { "title": "Simulated: light haze", "file": "sim-1-light-haze.png", "mask": "sim-1-light-haze-mask.png", "credit": "Computer-drawn test image with an exact corrosion mask. Not a real photo." },
-  { "title": "Simulated: heavy haze", "file": "sim-2-heavy-haze.png", "mask": "sim-2-heavy-haze-mask.png", "credit": "Computer-drawn test image with an exact corrosion mask. Not a real photo." },
-  { "title": "Simulated: no corrosion", "file": "sim-3-no-corrosion.png", "mask": "sim-3-no-corrosion-mask.png", "credit": "Computer-drawn control image with no corrosion, to check for false alarms." }
+  {"title": "Simulated: light haze", "file": "sim-1-light-haze.png", "mask": "sim-1-light-haze-mask.png", "credit": "Computer-drawn test image with an exact corrosion mask. Not a real photo."},
+  {"title": "Real photo: pier pile", "file": "real-pier-pile.jpg", "credit": "Photo by Anthony Buckley, geograph.org.uk, CC BY-SA 2.0. A real worn pile covered in growth. Nobody has marked the corrosion, so accuracy is unknown."},
+  {"title": "Simulated: heavy haze", "file": "sim-2-heavy-haze.png", "mask": "sim-2-heavy-haze-mask.png", "credit": "Computer-drawn test image with an exact corrosion mask. Not a real photo."},
+  {"title": "Simulated: no corrosion", "file": "sim-3-no-corrosion.png", "mask": "sim-3-no-corrosion-mask.png", "credit": "Computer-drawn control image with no corrosion, to check for false alarms."}
 ]

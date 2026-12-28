@@ -66,13 +66,24 @@ These are drawings with a known mask, made with the same haze model that the deh
 | Image | Version | Precision | Recall | IoU | Wrongly highlighted | PSNR | SSIM |
 |---|---|---|---|---|---|---|---|
 | sim-1-light-haze | original | n/a | 0.00 | 0.00 | 0.00% | 17.4 dB | 0.90 |
-| sim-1-light-haze | enhanced | 0.94 | 0.94 | 0.89 | 0.49% | 18.6 dB | 0.69 |
+| sim-1-light-haze | enhanced | 0.97 | 0.93 | 0.90 | 0.26% | 18.6 dB | 0.69 |
 | sim-2-heavy-haze | original | n/a | 0.00 | 0.00 | 0.00% | 13.9 dB | 0.87 |
-| sim-2-heavy-haze | enhanced | 0.97 | 0.67 | 0.66 | 0.15% | 17.6 dB | 0.66 |
+| sim-2-heavy-haze | enhanced | 0.99 | 0.66 | 0.65 | 0.03% | 17.6 dB | 0.66 |
 | sim-3-no-corrosion | original | n/a | n/a | n/a | 0.00% | 15.8 dB | 0.89 |
-| sim-3-no-corrosion | enhanced | 0.00 | n/a | 0.00 | 0.13% | 17.6 dB | 0.65 |
+| sim-3-no-corrosion | enhanced | n/a | n/a | n/a | 0.00% | 17.6 dB | 0.65 |
 
 The enhanced images are closer to the clean versions by PSNR but further by SSIM, because CLAHE makes noise and local contrast stronger than in the clean scene. Enhancement here helps detection. It is not an exact reconstruction.
+
+## What we saw on real photos
+
+There is no training: the detector uses fixed colour rules. The default thresholds were adjusted by looking at 11 pictures found online, nine of them real underwater photos. None has a trustworthy corrosion mask, so **these are observations, not accuracy figures**.
+
+- It worked best on a rusty chain, a wreck's bow and a corroded pile next to blue or green water.
+- Raising the minimum saturation from 80 to 110 removed many false areas on sand and concrete, but not all.
+- Red-painted hulls are highlighted as if the paint were rust.
+- Very dark or heavily overgrown objects can be missed.
+
+`samples/real-pier-pile.jpg` is one of them. The others are not included because their licences are unclear.
 
 ## Limits
 
@@ -88,5 +99,7 @@ The enhanced images are closer to the clean versions by PSNR but further by SSIM
 - K. He, J. Sun, X. Tang, "Single Image Haze Removal Using Dark Channel Prior", *CVPR*, 2009.
 - K. He, J. Sun, X. Tang, "Guided Image Filtering", *ECCV*, 2010.
 - K. Zuiderveld, "Contrast Limited Adaptive Histogram Equalization", *Graphics Gems IV*, 1994.
+
+Test photo: "Trefor pier underwater shot" by Anthony Buckley, geograph.org.uk, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
 
 Bundled software: Pyodide (MPL-2.0), OpenCV (Apache-2.0), NumPy (BSD-3-Clause), Archivo font (OFL-1.1).

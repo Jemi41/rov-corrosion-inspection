@@ -43,7 +43,7 @@ class Settings:
 
     hue_low: int = 170            # OpenCV hue runs 0-179. Red wraps around 0,
     hue_high: int = 20            # so the rust range is 170-179 and 0-20.
-    sat_min: int = 80             # below this the pixel is too grey to be rust
+    sat_min: int = 110            # below this the pixel is too grey to be rust
     val_min: int = 35             # below this it is too dark to judge
     val_max: int = 225            # above this it is probably glare
     kernel_size: int = 5          # structuring element for the morphology
