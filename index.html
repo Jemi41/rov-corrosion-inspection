@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Underwater Image Enhancement for ROV-Based Corrosion Inspection</title>
+<meta name="description" content="Clear up a hazy underwater photo and highlight suspected corrosion. Python and OpenCV run in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%230c3b43' d='M0 0h16v32H0z'/><path fill='%23ffd21f' d='M16 0h16v32H16z'/></svg>">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <h1>Underwater Image Enhancement for ROV-Based Corrosion Inspection</h1>
+  <p>Water hides rust by absorbing red light and adding haze. This page undoes some of that, then highlights suspected corrosion for an inspector to check.</p>
+</header>
+
+<main>
+  <section class="bench" aria-label="Image comparison">
+    <div class="viewer">
+      <div class="stage" id="stage">
+        <canvas id="left"></canvas>
+        <canvas id="right"></canvas>
+        <span class="tag tag-left" id="tag-left">Original</span>
+        <span class="tag tag-right" id="tag-right">Enhanced</span>
+        <div class="handle" aria-hidden="true"></div>
+        <input type="range" id="split" min="0" max="100" value="50" step="0.5" aria-label="Move the line between the two images">
+        <p class="notice" id="notice" role="status">Starting…</p>
+      </div>
+      <ol class="steps" id="steps"></ol>
+      <p class="explain" id="explain"></p>
+    </div>
+
+    <aside>
+      <section>
+        <h2>Image</h2>
+        <label class="button primary">Choose a photo<input type="file" id="file" accept="image/*"></label>
+        <p class="hint">Or drop one on the picture. It stays on your device.</p>
+        <label for="sample">Test image</label>
+        <select id="sample"></select>
+        <p class="hint" id="credit"></p>
+        <label class="button">Add a marked mask<input type="file" id="mask" accept="image/*"></label>
+        <p class="hint" id="mask-note"></p>
+      </section>
+
+      <section>
+        <h2>Display</h2>
+        <label class="check"><input type="checkbox" id="show" checked> Outline suspected corrosion</label>
+        <label class="check" id="truth-row" hidden><input type="checkbox" id="show-truth"> Outline the marked mask</label>
+      </section>
+
+      <details>
+        <summary>Adjust the processing</summary>
+        <div id="controls"></div>
+        <button type="button" class="button" id="reset">Reset to defaults</button>
+      </details>
+    </aside>
+  </section>
+
+  <section class="results" id="results" hidden>
+    <div>
+      <h2>Before and after</h2>
+      <p>The same detector, with the same thresholds, runs on both images.</p>
+      <div class="scroll"><table id="compare"></table></div>
+      <p class="hint" id="score-note"></p>
+    </div>
+    <div>
+      <h2>Suspected regions</h2>
+      <p id="region-summary"></p>
+      <div class="scroll"><table id="regions"></table></div>
+      <div class="downloads">
+        <button type="button" class="button" id="save-image">Download enhanced image</button>
+        <button type="button" class="button" id="save-csv">Download region table (CSV)</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="limits">
+    <h2>What this cannot tell you</h2>
+    <ul>
+      <li>It finds rust-coloured areas. Sponges, coral, sand and red paint can look the same, so every highlight needs a person to check it.</li>
+      <li>An empty result does not mean the steel is sound. Black corrosion, and rust under paint or marine growth, will be missed.</li>
+      <li>Areas are a percentage of the picture. They are not real sizes, because the camera distance is unknown.</li>
+      <li>Colour correction estimates lost colours and can create false red patches, especially in deep blue water.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Group project for BERR4723 Digital Image Processing. <a href="https://github.com/Jemi41/rov-corrosion-inspection">Source code</a></p>
+</footer>
+</body>
+</html>
