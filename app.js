@@ -32,7 +32,7 @@ let pick = 0;          // number of the newest image choice
 
 // Browsers keep old copies of files for a while. Raise this number here and in
 // index.html after changing a file, so visitors never mix old and new versions.
-const VERSION = 6;
+const VERSION = 7;
 const worker = new Worker(`worker.js?v=${VERSION}`, { type: "module" });
 const say = (text) => { $("notice").textContent = text; };
 
@@ -362,5 +362,13 @@ function useSample(n) {
   usePhoto(`samples/${s.file}`, s.file.replace(/\.[^.]+$/, ""), s.mask && `samples/${s.mask}`);
 }
 $("sample").onchange = (e) => useSample(e.target.value);
-$("sample").value = "0";
-useSample(0);
+
+// The report links to a test image with an address such as ./#sample=real-pier-pile
+function sampleFromAddress() {
+  const name = location.hash.replace("#sample=", "");
+  const n = samples.findIndex((s) => name && s.file.includes(`${name}.`));
+  return Math.max(n, 0);
+}
+const first = sampleFromAddress();
+$("sample").value = first;
+useSample(first);

@@ -26,7 +26,7 @@ body {
 }
 header, main, footer { max-width: 84rem; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2.5rem); }
 
-header { padding-top: 2rem; padding-bottom: 1.5rem; }
+header { padding-top: 1rem; padding-bottom: 1.5rem; }
 h1 {
   margin: 0 0 .6rem;
   max-width: 24em;
@@ -131,3 +131,8 @@ a { color: var(--sea); }
   .steps button { font-size: .74rem; }
   .explain { min-height: 7.5em; }
 }
+
+/* Links between the inspection tool and the report ------------------------- */
+.site { display: flex; gap: 1.6rem; max-width: 84rem; margin: 0 auto; padding: .9rem clamp(1rem, 3vw, 2.5rem); }
+.site a { padding: .2rem 0; border-bottom: 3px solid transparent; font-weight: 650; text-decoration: none; }
+.site a:hover, .site [aria-current] { border-color: var(--sea); }

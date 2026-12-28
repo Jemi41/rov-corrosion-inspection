@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report: Underwater Image Dehazing and Suspected Corrosion Segmentation for ROV Inspection</title>
+<meta name="description" content="Group assignment report for BERR 4723 Digital Image Processing: enhancing hazy underwater photos and outlining suspected corrosion.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%230c3b43' d='M0 0h16v32H0z'/><path fill='%23ffd21f' d='M16 0h16v32H16z'/></svg>">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="report.css?v=7">
+</head>
+<body>
+<nav class="site" aria-label="Website"><a href="./">Inspection tool</a> <a href="report.html" aria-current="page">Report</a></nav>
+
+<header class="cover">
+  <div>
+    <h1>Underwater Image Dehazing and Suspected Corrosion Segmentation for ROV Inspection</h1>
+    <p>Part I: Group Assignment, BERR 4723 Digital Image Processing<br>Group 6, Section 3</p>
+    <p>Fakulti Teknologi dan Kejuruteraan Elektronik dan Komputer<br>Universiti Teknikal Malaysia Melaka<br>Semester 1, Session 2026/2027</p>
+    <p>Lecturer: Dr Nurulfajar bin Abd Manap</p>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="contents" aria-label="Table of contents">
+<button type="button" class="button" id="print">Print or save as PDF</button>
+<details open>
+<summary>Contents</summary>
+<ol>
+<li><a href="#introduction">1. Introduction</a></li>
+<li><a href="#objectives-and-ideation">2. Objectives and Ideation</a><ol><li><a href="#problem-statements">2.1 Problem statements</a></li><li><a href="#objectives">2.2 Objectives</a></li><li><a href="#inspiration-and-idea-development">2.3 Inspiration and idea development</a></li></ol></li>
+<li><a href="#methodology">3. Methodology</a><ol><li><a href="#system-flow">3.1 System flow</a></li><li><a href="#step-0-scaling">3.2 Step 0: Scaling</a></li><li><a href="#step-1-colour-correction">3.3 Step 1: Colour correction</a></li><li><a href="#step-2-median-filter">3.4 Step 2: Median filter</a></li><li><a href="#step-3-dehazing-with-the-dark-channel-prior">3.5 Step 3: Dehazing with the dark channel prior</a></li><li><a href="#step-4-clahe-on-lightness">3.6 Step 4: CLAHE on lightness</a></li><li><a href="#step-5-segmentation">3.7 Step 5: Segmentation</a></li><li><a href="#step-6-feature-extraction">3.8 Step 6: Feature extraction</a></li><li><a href="#evaluation-method">3.9 Evaluation method</a></li></ol></li>
+<li><a href="#implementation">4. Implementation</a><ol><li><a href="#colour-correction">4.1 Colour correction</a></li><li><a href="#dehazing">4.2 Dehazing</a></li><li><a href="#contrast-enhancement">4.3 Contrast enhancement</a></li><li><a href="#segmentation">4.4 Segmentation</a></li><li><a href="#fair-comparison-before-and-after">4.5 Fair comparison before and after</a></li><li><a href="#website">4.6 Website</a></li></ol></li>
+<li><a href="#results">5. Results</a><ol><li><a href="#real-photo-step-by-step">5.1 Real photo: step by step</a></li><li><a href="#simulated-images">5.2 Simulated images</a></li><li><a href="#contribution-of-each-step">5.3 Contribution of each step</a></li><li><a href="#accuracy-on-real-photos">5.4 Accuracy on real photos</a></li></ol></li>
+<li><a href="#challenges-and-solutions">6. Challenges and Solutions</a></li>
+<li><a href="#conclusion">7. Conclusion</a><ol><li><a href="#future-improvements">Future improvements</a></li></ol></li>
+<li><a href="#references">References</a></li>
+</ol>
+</details>
+</nav>
+
+<main>
+
+<section aria-labelledby="introduction">
+<h2 id="introduction">1. Introduction</h2>
+<p>Steel structures in the sea, such as platform legs, piles, pipelines and ship hulls, corrode and need regular inspection. Diver surveys are limited by safety risks, short working times and poor efficiency in turbid water <a class="cite" href="#ref-1">[1]</a>. Remotely operated vehicles (ROVs) reduce the need to send divers into deep or dangerous places, but the inspector then depends on what the camera shows.</p>
+<p>Water makes that picture worse in two ways. It absorbs red light first, so scenes turn blue or green, and suspended particles scatter light, which adds haze and lowers contrast <a class="cite" href="#ref-2">[2]</a>. Rust is reddish brown, so the colour an inspector looks for is the colour that water removes first.</p>
+<p>This project applies digital image processing to still underwater images. The system corrects the colour, removes noise and haze, improves local contrast, and then outlines areas whose colour is similar to rust. We call these areas <strong>suspected corrosion</strong> because colour alone cannot confirm corrosion. The final decision stays with the inspector.</p>
+<p>The processing is written in Python with OpenCV and runs as a free website, <a href="https://jemi41.github.io/rov-corrosion-inspection/">https://jemi41.github.io/rov-corrosion-inspection/</a>. The assignment asks for at least four image processing techniques. Table 1 shows the six used here.</p>
+<div class="scroll" id="table-1" tabindex="0" role="region" aria-label="Table 1"><table>
+<caption>Table 1. Image processing techniques used in the project</caption>
+<thead><tr><th scope="col">Technique</th><th scope="col">How it is used</th><th scope="col">Course chapter</th></tr></thead>
+<tbody>
+<tr><th scope="row">Geometric transformation</th><td>Scaling large photos down</td><td>Chapter 5</td></tr>
+<tr><th scope="row">Colour image processing</th><td>Red restoration, gray-world balance, LAB and HSV</td><td>Chapter 6</td></tr>
+<tr><th scope="row">Image restoration</th><td>Median filter, dark channel dehazing</td><td>Chapter 4</td></tr>
+<tr><th scope="row">Image enhancement</th><td>CLAHE on the lightness channel</td><td>Chapter 3</td></tr>
+<tr><th scope="row">Image segmentation</th><td>HSV threshold and morphology</td><td>Chapter 6</td></tr>
+<tr><th scope="row">Feature extraction</th><td>Area, position, shape and GLCM texture</td><td>Assignment brief</td></tr>
+</tbody></table></div>
+</section>
+
+<section aria-labelledby="objectives-and-ideation">
+<h2 id="objectives-and-ideation">2. Objectives and Ideation</h2>
+
+<h3 id="problem-statements">2.1 Problem statements</h3>
+<ol>
+<li><strong>Underwater ROV images are hazy and have a strong colour cast.</strong> Absorption removes red light and scattering lowers contrast, so surface details and defects are harder for an inspector to see.</li>
+<li><strong>Suspected corrosion is difficult to locate in the original images.</strong> The reddish-brown colour of rust is weakened by the water, so affected areas blend into the steel and marine growth, and finding and measuring them by eye is slow and depends on the person looking.</li>
+<li><strong>An image that looks better is not always better for inspection.</strong> Enhancement can also create false colours and amplify noise, so its effect on corrosion detection must be measured instead of judged by appearance only.</li>
+</ol>
+
+<h3 id="objectives">2.2 Objectives</h3>
+<p>Each objective answers the problem statement with the same number.</p>
+<ol>
+<li><strong>To enhance hazy underwater images</strong> using colour correction, median filtering, dark channel dehazing and contrast limited adaptive histogram equalisation (CLAHE).</li>
+<li><strong>To segment suspected corrosion areas</strong> using HSV thresholding and morphological operations, and to measure their area, position, shape and texture.</li>
+<li><strong>To evaluate the effect of enhancement on corrosion detection</strong> by running the same detector on the original and enhanced images and comparing precision, recall and intersection over union (IoU).</li>
+</ol>
+
+<h3 id="inspiration-and-idea-development">2.3 Inspiration and idea development</h3>
+<p>The idea came from the oil and gas industry, where ROVs are used to inspect structures underwater. We first planned only to dehaze ROV images so that inspectors could see more clearly. We then added corrosion detection, because a clearer image is only useful if it helps the inspector find something.</p>
+<p>The title reflects two decisions made while refining the idea. The word <em>suspected</em> was added because paint, sand and marine growth can have the same colour as rust. The dehazing and segmentation parts were joined by one question: <strong>does enhancement make corrosion easier to detect?</strong></p>
+<p>We kept to classical image processing instead of deep learning. Each step can be explained and adjusted, and it needs no training dataset. All images in this project were used for testing, not for training.</p>
+</section>
+
+<section aria-labelledby="methodology">
+<h2 id="methodology">3. Methodology</h2>
+
+<h3 id="system-flow">3.1 System flow</h3>
+<p><a href="#figure-1">Figure 1</a> shows the order of the steps. The output of one step is the input of the next, so each step can be written as g = T[f], where f is the input image, g is the output image and T is the transformation.</p>
+
+<h3 id="step-0-scaling">3.2 Step 0: Scaling</h3>
+<p>Photos longer than 800 pixels on one side are scaled down so that every image is processed at a similar size and the filter windows have a similar effect. Area interpolation is used because it averages the pixels that are merged, which reduces aliasing. Small images are not enlarged, since this would only invent pixels.</p>
+<figure id="figure-1">
+<div class="flow">
+<ol>
+<li class="end"><b>Underwater photo f</b><span>input image, RGB</span></li>
+<li><b>Step 0: Scale down</b><span>longest side at most 800 px</span><span class="kind">Geometric transformation</span></li>
+<li><b>Step 1: Correct colour</b><span>restore red, then gray-world balance</span><span class="kind">Colour processing</span></li>
+<li><b>Step 2: Median filter</b><span>3 × 3 window</span><span class="kind">Restoration</span></li>
+<li><b>Step 3: Dehaze</b><span>dark channel prior and guided filter</span><span class="kind">Restoration</span></li>
+<li><b>Step 4: CLAHE on lightness</b><span>LAB colour space</span><span class="kind">Enhancement</span></li>
+<li><b>Step 5: Segment rust colour</b><span>HSV threshold, opening, closing, area filter</span><span class="kind">Segmentation</span></li>
+<li><b>Step 6: Measure regions</b><span>area, position, circularity, GLCM contrast</span><span class="kind">Feature extraction</span></li>
+<li class="end"><b>Outlined regions and measurements</b><span>for an inspector to check</span></li>
+</ol>
+<p class="bypass"><span>The scaled original also goes straight to the <strong>same</strong> detector, so the result before enhancement can be compared with the result after.</span></p>
+</div>
+<figcaption>Figure 1. Flowchart of the system. The dashed line is the comparison path that skips enhancement.</figcaption>
+</figure>
+
+<h3 id="step-1-colour-correction">3.3 Step 1: Colour correction</h3>
+<p>Green light survives in water better than red, so the green channel is used as a guide to restore red. With all values between 0 and 1, the restored red channel is <a class="cite" href="#ref-2">[2]</a>:</p>
+<div class="equation" id="equation-1"><div class="scroll"><math display="block"><msup><mi>R</mi><mo>′</mo></msup><mo>=</mo><mi>R</mi><mo>+</mo><mi>a</mi><mo>(</mo><mi>mean</mi><mo>(</mo><mi>G</mi><mo>)</mo><mo>−</mo><mi>mean</mi><mo>(</mo><mi>R</mi><mo>)</mo><mo>)</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>R</mi><mo>)</mo><mi>G</mi></math></div><span>(1)</span></div>
+<p>Here a is the strength, set to 1. The term (1 − R) protects pixels that are already red, and G prevents black shadows from turning red. The gray-world method then removes the remaining colour cast. It assumes that the average colour of a scene is grey, so each channel c is multiplied by:</p>
+<div class="equation" id="equation-2"><div class="scroll"><math display="block"><msub><mi>gain</mi><mi>c</mi></msub><mo>=</mo><mfrac><mrow><mi>mean</mi><mo>(</mo><mi>R</mi><mo>)</mo><mo>+</mo><mi>mean</mi><mo>(</mo><mi>G</mi><mo>)</mo><mo>+</mo><mi>mean</mi><mo>(</mo><mi>B</mi><mo>)</mo></mrow><mrow><mn>3</mn><mo>×</mo><mi>mean</mi><mo>(</mo><mi>c</mi><mo>)</mo></mrow></mfrac></math></div><span>(2)</span></div>
+<p><strong>Why this method:</strong> gray-world alone can create red artefacts when the red channel is very weak, so red is restored first <a class="cite" href="#ref-2">[2]</a>. The gain is also limited to 2.5 so that noise is not amplified into false red.</p>
+
+<h3 id="step-2-median-filter">3.4 Step 2: Median filter</h3>
+<p>A 3 × 3 median filter replaces each pixel with the middle value of its neighbours. <strong>Why this method:</strong> sensor noise and floating particles appear as small bright or dark specks. A median filter removes such specks while keeping edges sharper than an averaging filter <a class="cite" href="#ref-3">[3]</a>.</p>
+
+<h3 id="step-3-dehazing-with-the-dark-channel-prior">3.5 Step 3: Dehazing with the dark channel prior</h3>
+<p>A hazy image I is modelled as a mixture of the clear scene J and the haze colour A <a class="cite" href="#ref-4">[4]</a>:</p>
+<div class="equation" id="equation-3"><div class="scroll"><math display="block"><mi>I</mi><mo>=</mo><mi>J</mi><mi>t</mi><mo>+</mo><mi>A</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo>)</mo></math></div><span>(3)</span></div>
+<p>The transmission t is 1 where the view is clear and close to 0 where haze hides everything. In a haze-free image, most small patches contain at least one very dark value. Haze lifts these dark values, so their brightness shows how much haze is present. A is the average colour of the haziest 0.1% of pixels, and t is estimated in a 15 × 15 window:</p>
+<div class="equation" id="equation-4"><div class="scroll"><math display="block"><mi>t</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>w</mi><munder><mo>min</mo><mi>window</mi></munder><mrow><mo>(</mo><munder><mo>min</mo><mi>c</mi></munder><mfrac><mrow><msub><mi>I</mi><mi>c</mi></msub></mrow><mrow><msub><mi>A</mi><mi>c</mi></msub></mrow></mfrac><mo>)</mo></mrow></math></div><span>(4)</span></div>
+<p>The strength w is 0.8, so a little haze is kept for a natural look. A guided filter <a class="cite" href="#ref-5">[5]</a> smooths t while following real edges, because the window makes it blocky. The clear image is then recovered with t limited to at least 0.25:</p>
+<div class="equation" id="equation-5"><div class="scroll"><math display="block"><mi>J</mi><mo>=</mo><mfrac><mrow><mi>I</mi><mo>−</mo><mi>A</mi></mrow><mrow><mi>t</mi></mrow></mfrac><mo>+</mo><mi>A</mi></math></div><span>(5)</span></div>
+<p><strong>Why this method:</strong> it estimates haze separately in each area instead of treating the whole image alike. It runs after colour correction because it was designed for grey fog, and outdoor dehazing methods work poorly on uncorrected underwater images <a class="cite" href="#ref-2">[2]</a>.</p>
+
+<h3 id="step-4-clahe-on-lightness">3.6 Step 4: CLAHE on lightness</h3>
+<p>Contrast limited adaptive histogram equalisation (CLAHE) <a class="cite" href="#ref-6">[6]</a> equalises the histogram in blocks (8 × 8 tiles) and limits how much contrast can be added (clip limit 2.0). <strong>Why this method:</strong> underwater lighting is uneven, so local equalisation suits it better than one global histogram. Only the L channel of LAB is changed, because equalising R, G and B separately would shift the colours needed for detection.</p>
+
+<h3 id="step-5-segmentation">3.7 Step 5: Segmentation</h3>
+<p>The enhanced image is converted to HSV, and a pixel is marked as suspected corrosion only if it meets all three conditions in <a href="#table-2">Table 2</a>. <strong>Why this method:</strong> HSV separates colour from brightness, so one hue range works in both bright and shaded areas. No single colour space suits every image <a class="cite" href="#ref-7">[7]</a>, so the thresholds can be adjusted on the website.</p>
+<div class="scroll" id="table-2" tabindex="0" role="region" aria-label="Table 2"><table>
+<caption>Table 2. HSV thresholds for suspected corrosion (OpenCV scale)</caption>
+<thead><tr><th scope="col">Channel</th><th scope="col">Accepted values</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+<tr><th scope="row">Hue</th><td>170 to 179, or 0 to 20</td><td>Red to orange-brown. Red wraps around zero, so two ranges are needed.</td></tr>
+<tr><th scope="row">Saturation</th><td>110 or higher</td><td>Lower values are too grey to be rust, or are glare.</td></tr>
+<tr><th scope="row">Value</th><td>35 or higher</td><td>Darker pixels are too dark to judge.</td></tr>
+</tbody></table></div>
+<p>Morphological opening with a 5 × 5 ellipse then removes isolated specks, and closing fills small holes. Connected regions smaller than 0.05% of the image are removed. <a href="#figure-2">Figure 2</a> shows the effect: the mask goes from 50 separate regions to 18, and then to 10.</p>
+<figure id="figure-2">
+<a href="report/figure-2-mask-cleaning.png"><img src="report/figure-2-mask-cleaning.png" width="1800" height="442" loading="lazy" alt="Three black and white masks. Raw threshold: many specks and holes. After opening and closing: fewer, solid regions. After the area filter: ten regions remain."></a>
+<figcaption>Figure 2. Cleaning the mask of the light haze test image. White is suspected corrosion.</figcaption>
+</figure>
+
+<h3 id="step-6-feature-extraction">3.8 Step 6: Feature extraction</h3>
+<p>Each region is measured so that the inspector can compare regions. Area is given as a percentage of the image, since the real size is unknown without the camera distance. Circularity is 1 for a perfect circle and close to 0 for a long or ragged outline:</p>
+<div class="equation" id="equation-6"><div class="scroll"><math display="block"><mi>circularity</mi><mo>=</mo><mfrac><mrow><mn>4</mn><mi>π</mi><mo>×</mo><mi>area</mi></mrow><mrow><msup><mrow><mi>perimeter</mi></mrow><mn>2</mn></msup></mrow></mfrac></math></div><span>(6)</span></div>
+<p>Texture is the contrast of the grey-level co-occurrence matrix (GLCM) <a class="cite" href="#ref-8">[8]</a>, where P(i, j) is the probability that grey levels i and j are neighbours. Smooth surfaces give a value near 0 and rough surfaces give a higher value:</p>
+<div class="equation" id="equation-7"><div class="scroll"><math display="block"><mi>contrast</mi><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><mi>P</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo><msup><mrow><mo>(</mo><mi>i</mi><mo>−</mo><mi>j</mi><mo>)</mo></mrow><mn>2</mn></msup></math></div><span>(7)</span></div>
+
+<h3 id="evaluation-method">3.9 Evaluation method</h3>
+<p>The same detector with the same thresholds runs on the original and enhanced images, so any difference comes from the enhancement. The detected mask is compared with the true mask using true positive (TP), false positive (FP) and false negative (FN) pixels:</p>
+<div class="equation" id="equation-8"><div class="scroll"><math display="block"><mi>precision</mi><mo>=</mo><mfrac><mrow><mi>TP</mi></mrow><mrow><mi>TP</mi><mo>+</mo><mi>FP</mi></mrow></mfrac></math><math display="block"><mi>recall</mi><mo>=</mo><mfrac><mrow><mi>TP</mi></mrow><mrow><mi>TP</mi><mo>+</mo><mi>FN</mi></mrow></mfrac></math><math display="block"><mi>IoU</mi><mo>=</mo><mfrac><mrow><mi>TP</mi></mrow><mrow><mi>TP</mi><mo>+</mo><mi>FP</mi><mo>+</mo><mi>FN</mi></mrow></mfrac></math></div><span>(8)</span></div>
+<p>Precision shows how much of the outlined area is really corrosion, recall shows how much of the corrosion was found, and IoU combines both. Standard deviation and entropy measure contrast and information. PSNR and SSIM compare an image with a clean version where one exists.</p>
+<p>Three kinds of test images were used:</p>
+<ul>
+<li><strong>Three simulated images</strong> drawn by our own code: light haze, heavy haze, and a control with no corrosion. Their clean versions and true corrosion masks are known exactly. They use the same haze model as <a href="#equation-3">Equation 3</a>, so they are easier than real photos.</li>
+<li><strong>One real photo</strong> of an underwater pier pile <a class="cite" href="#ref-9">[9]</a>. It has no marked corrosion, so it can be judged by eye but not scored.</li>
+<li><strong>Eight real ROV photos</strong> of shipwrecks and seabed from NOAA Ocean Exploration <a class="cite" href="#ref-10">[10]</a>. Six have visible rust outlined in draft masks (see <a href="#accuracy-on-real-photos">Section 5.4</a>), one has rust too speckled to outline, and one has no rust. The detector settings were not changed for these photos.</li>
+</ul>
+</section>
+
+<section aria-labelledby="implementation">
+<h2 id="implementation">4. Implementation</h2>
+<p>All image processing is in one file, python/pipeline.py. The website and the evaluation script both use this file, so the results in this report and on the website come from the same code. The key functions are shown below. Their description text has been left out to save space, and the full commented code is in the submitted ZIP and at <a href="https://github.com/Jemi41/rov-corrosion-inspection">https://github.com/Jemi41/rov-corrosion-inspection</a>.</p>
+
+<h3 id="colour-correction">4.1 Colour correction</h3>
+<p class="listing">Restoring red and balancing the channels</p>
+<pre tabindex="0"><code>def restore_red(f, strength):
+    x = f.astype(np.float32) / 255
+    r, g = x[..., 0], x[..., 1]
+    missing = max(0.0, float(g.mean() - r.mean()))
+    x[..., 0] = r + strength * missing * (1 - r) * g
+    return to_uint8(x * 255)
+
+
+def gray_world(f, max_gain):
+    x = f.astype(np.float32)
+    channel_means = x.reshape(-1, 3).mean(axis=0)
+    gains = channel_means.mean() / np.maximum(channel_means, 1)
+    return to_uint8(x * np.clip(gains, 1 / max_gain, max_gain))</code></pre>
+
+<h3 id="dehazing">4.2 Dehazing</h3>
+<p class="listing">Dark channel prior with a guided filter</p>
+<pre tabindex="0"><code>def dehaze(f, s):
+    image = f.astype(np.float32) / 255
+    window = np.ones((s.haze_patch, s.haze_patch), np.uint8)
+
+    # Dark channel: smallest of R, G, B, then the smallest value in the window.
+    dark = cv2.erode(image.min(axis=2), window)
+
+    # A: average colour of the haziest 0.1% of pixels (at least 10 pixels).
+    count = min(dark.size, max(10, dark.size // 1000))
+    haziest = np.argpartition(dark.ravel(), -count)[-count:]
+    haze_colour = np.maximum(image.reshape(-1, 3)[haziest].mean(axis=0), 0.1)
+
+    # t: the darker the dark channel, the clearer the patch.
+    t = 1 - s.haze_strength * cv2.erode((image / haze_colour).min(axis=2), window)
+
+    # The window makes t blocky, so smooth it while following the real edges.
+    grey = cv2.cvtColor(f, cv2.COLOR_RGB2GRAY).astype(np.float32) / 255
+    t = np.clip(guided_filter(grey, t.astype(np.float32)), s.min_transmission, 1)
+
+    # Rearrange the haze model to get J.
+    clear = (image - haze_colour) / t[..., None] + haze_colour
+    return to_uint8(clear * 255)</code></pre>
+
+<h3 id="contrast-enhancement">4.3 Contrast enhancement</h3>
+<p class="listing">CLAHE on the lightness channel only</p>
+<pre tabindex="0"><code>def enhance_contrast(f, s):
+    lightness, a, b = cv2.split(cv2.cvtColor(f, cv2.COLOR_RGB2LAB))
+    clahe = cv2.createCLAHE(s.clahe_clip, (s.clahe_tiles, s.clahe_tiles))
+    return cv2.cvtColor(cv2.merge([clahe.apply(lightness), a, b]), cv2.COLOR_LAB2RGB)</code></pre>
+
+<h3 id="segmentation">4.4 Segmentation</h3>
+<p class="listing">HSV threshold, morphology and area filter</p>
+<pre tabindex="0"><code>def segment_rust(f, s):
+    h, sat, val = cv2.split(cv2.cvtColor(f, cv2.COLOR_RGB2HSV))
+    if s.hue_low &gt; s.hue_high:                       # range wraps around red
+        hue_ok = (h &gt;= s.hue_low) | (h &lt;= s.hue_high)
+    else:
+        hue_ok = (h &gt;= s.hue_low) &amp; (h &lt;= s.hue_high)
+    rust = hue_ok &amp; (sat &gt;= s.sat_min) &amp; (val &gt;= s.val_min)
+    mask = rust.astype(np.uint8) * 255
+
+    # Opening removes isolated specks, then closing fills small holes.
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (s.kernel_size,) * 2)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
+
+    # Remove connected regions that are too small to matter.
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+    keep = stats[:, cv2.CC_STAT_AREA] &gt;= mask.size * s.min_area_percent / 100
+    keep[0] = False                                  # label 0 is the background
+    return keep[labels].astype(np.uint8) * 255</code></pre>
+
+<h3 id="fair-comparison-before-and-after">4.5 Fair comparison before and after</h3>
+<p class="listing">Extract from run(): the same detector is used on both images</p>
+<pre tabindex="0"><code>for name, image in (("before", original), ("after", enhanced)):
+    mask = segment_rust(image, s)
+    result[name] = {
+        "mask": mask,
+        "regions": measure_regions(image, mask),
+        "area_percent": 100 * float((mask &gt; 0).mean()),
+        "quality": image_quality(image),
+        "score": compare_masks(mask, truth) if truth is not None else None,
+    }</code></pre>
+
+<h3 id="website">4.6 Website</h3>
+<p>The website runs the same Python code inside the browser using Pyodide, so it needs no server and photos stay on the user’s device. The user can upload a photo, drag a line between the original and enhanced images, view each step, adjust the thresholds, and download the region measurements.</p>
+<figure id="figure-3">
+<a href="report/figure-3-website.jpg"><img src="report/figure-3-website.jpg" width="2470" height="1230" loading="lazy" alt="Screenshot of the inspection website. A pier pile is green and hazy on the left of a dividing line, and clearer with yellow outlines on the right."></a>
+<figcaption>Figure 3. The website comparing the original (left) with the enhanced image and suspected corrosion (right). Photo: Anthony Buckley <a class="cite" href="#ref-9">[9]</a>, CC BY-SA 2.0, processed.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="results">
+<h2 id="results">5. Results</h2>
+
+<h3 id="real-photo-step-by-step">5.1 Real photo: step by step</h3>
+<p><a href="#figure-4">Figure 4</a> shows a real photo after each step. Colour correction removes the green cast, dehazing separates the pile from the water, and CLAHE brings out the surface texture.</p>
+<figure id="figure-4">
+<a href="report/figure-4-pier-steps.jpg"><img src="report/figure-4-pier-steps.jpg" width="1800" height="1006" loading="lazy" alt="The pier photo after each step: from a green, hazy original to a clearer image with natural colours and visible surface texture."></a>
+<figcaption>Figure 4. Each processing step on a real photo of a pier pile. Photo: Anthony Buckley <a class="cite" href="#ref-9">[9]</a>, CC BY-SA 2.0, processed. <a class="try" href="./#sample=real-pier-pile">Try this photo in the inspection tool</a></figcaption>
+</figure>
+<p>The grey-level standard deviation rose from 18.2 to 32.4 and the entropy from 6.19 to 7.01 bits. <a href="#figure-5">Figure 5</a> shows the wider spread of grey levels, which means higher contrast.</p>
+<figure id="figure-5">
+<a href="report/figure-5-pier-histograms.png"><img src="report/figure-5-pier-histograms.png" width="1650" height="625" loading="lazy" alt="Two histograms. Grey levels sit in a narrow peak in the original and spread over a wider range after enhancement."></a>
+<figcaption>Figure 5. Grey-level histograms of the pier photo before and after enhancement.</figcaption>
+</figure>
+<p>The detector outlined nothing in the original and 11.8% of the enhanced image. This shows that enhancement changes what the detector can see. It does not show that all of this area is corrosion, because the pile is covered in marine growth and nobody has marked the true corrosion.</p>
+
+<h3 id="simulated-images">5.2 Simulated images</h3>
+<p><a href="#figure-6">Figures 6 to 8</a> show the simulated images, and <a href="#table-3">Table 3</a> gives their scores. <strong>These scores show that the method works under controlled conditions. They are not the accuracy on real photos.</strong></p>
+<figure id="figure-6">
+<a href="report/figure-6-light-haze.jpg"><img src="report/figure-6-light-haze.jpg" width="1800" height="1280" loading="lazy" alt="Simulated steel plate in light haze: the original, the result of each step, the detected corrosion and the true corrosion, which match closely."></a>
+<figcaption>Figure 6. Simulated image with light haze. <a class="try" href="./#sample=sim-1-light-haze">Try this image in the inspection tool</a></figcaption>
+</figure>
+<figure id="figure-7">
+<a href="report/figure-7-heavy-haze.jpg"><img src="report/figure-7-heavy-haze.jpg" width="1800" height="1280" loading="lazy" alt="Simulated steel plate in heavy haze: most rust is detected after enhancement, but an area on the right is missed."></a>
+<figcaption>Figure 7. Simulated image with heavy haze. Some rust on the right is missed. <a class="try" href="./#sample=sim-2-heavy-haze">Try this image in the inspection tool</a></figcaption>
+</figure>
+<figure id="figure-8">
+<a href="report/figure-8-no-corrosion.jpg"><img src="report/figure-8-no-corrosion.jpg" width="1800" height="638" loading="lazy" alt="Simulated steel plate with green-brown growth and no rust. Nothing is outlined."></a>
+<figcaption>Figure 8. Simulated control image with no corrosion. <a class="try" href="./#sample=sim-3-no-corrosion">Try this image in the inspection tool</a></figcaption>
+</figure>
+<div class="scroll" id="table-3" tabindex="0" role="region" aria-label="Table 3"><table class="numeric">
+<caption>Table 3. Results on the simulated images before and after enhancement</caption>
+<thead><tr><th scope="col">Image</th><th scope="col">Version</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">IoU</th><th scope="col">PSNR (dB)</th><th scope="col">SSIM</th><th scope="col">Std. dev.</th></tr></thead>
+<tbody>
+<tr><th scope="row">Light haze</th><td>Original</td><td>n/a</td><td>0.00</td><td>0.00</td><td>17.4</td><td>0.90</td><td>15.1</td></tr>
+<tr><th scope="row">Light haze</th><td>Enhanced</td><td>0.97</td><td>0.93</td><td>0.90</td><td>18.6</td><td>0.69</td><td>33.7</td></tr>
+<tr><th scope="row">Heavy haze</th><td>Original</td><td>n/a</td><td>0.00</td><td>0.00</td><td>13.9</td><td>0.87</td><td>10.1</td></tr>
+<tr><th scope="row">Heavy haze</th><td>Enhanced</td><td>0.99</td><td>0.66</td><td>0.65</td><td>17.6</td><td>0.66</td><td>25.6</td></tr>
+<tr><th scope="row">No corrosion</th><td>Original</td><td>n/a</td><td>n/a</td><td>n/a</td><td>15.8</td><td>0.89</td><td>9.9</td></tr>
+<tr><th scope="row">No corrosion</th><td>Enhanced</td><td>n/a</td><td>n/a</td><td>n/a</td><td>17.6</td><td>0.65</td><td>28.1</td></tr>
+</tbody></table></div>
+<p>The abbreviation n/a means the score cannot be calculated, because nothing was detected or there was no corrosion to find.</p>
+<ul>
+<li><strong>Detection improved clearly.</strong> Nothing was found in either original image. After enhancement, IoU reached 0.90 in light haze and 0.65 in heavy haze.</li>
+<li><strong>Heavy haze is harder.</strong> Precision stayed high at 0.99, but recall fell to 0.66, so about one third of the rust area was missed.</li>
+<li><strong>There was no false alarm on the control image.</strong> Nothing was outlined, although it contains green-brown marine growth.</li>
+<li><strong>The enhanced image is not an exact copy of the clean scene.</strong> PSNR improved but SSIM dropped, because CLAHE makes noise and local contrast stronger than in the clean image.</li>
+</ul>
+
+<h3 id="contribution-of-each-step">5.3 Contribution of each step</h3>
+<p>To see which steps matter, the detector was run after every step (<a href="#figure-9">Figure 9</a>), and again with one step removed at a time (<a href="#table-4">Table 4</a>).</p>
+<figure id="figure-9">
+<a href="report/figure-9-iou-by-step.png"><img src="report/figure-9-iou-by-step.png" width="1650" height="650" loading="lazy" alt="Chart of IoU after each step for light and heavy haze. The values are discussed in the text below."></a>
+<figcaption>Figure 9. IoU on the simulated images after each step.</figcaption>
+</figure>
+<div class="scroll" id="table-4" tabindex="0" role="region" aria-label="Table 4"><table class="numeric">
+<caption>Table 4. IoU on the simulated images when one step is removed</caption>
+<thead><tr><th scope="col">Steps used</th><th scope="col">Light haze</th><th scope="col">Heavy haze</th></tr></thead>
+<tbody>
+<tr><th scope="row">All steps</th><td>0.90</td><td>0.65</td></tr>
+<tr><th scope="row">Without colour correction</th><td>0.03</td><td>0.00</td></tr>
+<tr><th scope="row">Without median filter</th><td>0.87</td><td>0.48</td></tr>
+<tr><th scope="row">Without dehazing</th><td>0.80</td><td>0.44</td></tr>
+<tr><th scope="row">Without CLAHE</th><td>0.90</td><td>0.67</td></tr>
+</tbody></table></div>
+<p>Colour correction is essential, since almost nothing is detected without it. Dehazing and the median filter matter most in heavy haze. CLAHE did not improve detection and slightly reduced it in heavy haze. We kept it because it makes surface detail easier for a person to see, which is the purpose of Objective 1. The six real photos with marked rust in <a href="#accuracy-on-real-photos">Section 5.4</a> show the same pattern: their average IoU was 0.165 after dehazing and 0.12 after CLAHE.</p>
+
+<h3 id="accuracy-on-real-photos">5.4 Accuracy on real photos</h3>
+<p>The system was then tested on the eight NOAA photos with the default settings. <a href="#table-5">Table 5</a> gives the scores for the six photos with marked rust, and <a href="#figure-10">Figure 10</a> shows three of them.</p>
+<div class="scroll" id="table-5" tabindex="0" role="region" aria-label="Table 5"><table class="numeric">
+<caption>Table 5. Results on real ROV photos before and after enhancement</caption>
+<thead><tr><th scope="col">Photo</th><th scope="col">Precision after</th><th scope="col">Recall before</th><th scope="col">Recall after</th><th scope="col">IoU before</th><th scope="col">IoU after</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Tanker hull</th><td>0.89</td><td>0.01</td><td>0.09</td><td>0.01</td><td>0.09</td></tr>
+<tr><th scope="row">2. Tanker seams</th><td>0.74</td><td>0.00</td><td>0.02</td><td>0.00</td><td>0.02</td></tr>
+<tr><th scope="row">3. USS Nevada mast</th><td>0.52</td><td>0.00</td><td>0.29</td><td>0.00</td><td>0.23</td></tr>
+<tr><th scope="row">4. USS Nevada deck</th><td>0.28</td><td>0.00</td><td>0.47</td><td>0.00</td><td>0.22</td></tr>
+<tr><th scope="row">5. USS Nevada turret</th><td>0.91</td><td>0.00</td><td>0.11</td><td>0.00</td><td>0.11</td></tr>
+<tr><th scope="row">7. Tanker and seabed</th><td>0.12</td><td>0.00</td><td>0.08</td><td>0.00</td><td>0.05</td></tr>
+<tr class="average"><th scope="row">Average</th><td>0.58</td><td>0.00</td><td>0.18</td><td>0.00</td><td>0.12</td></tr>
+</tbody></table></div>
+<p>Photo 6 has no score because its rust is too speckled to outline. Photo 8 is the control with no rust.</p>
+<figure id="figure-10">
+<a href="report/figure-10-real-rov-photos.jpg"><img src="report/figure-10-real-rov-photos.jpg" width="1800" height="1182" loading="lazy" alt="Three rows of ROV photos, each showing the original, the detected areas in yellow and the marked rust in white. Photo 3 finds part of the rust, photo 4 finds the streaks and extra steel, and photo 7 outlines sand."></a>
+<figcaption>Figure 10. Real ROV photos. Top: best result (photo 3). Middle: rust streaks found, but too much outlined (photo 4). Bottom: failure on sand (photo 7). Photos: NOAA Ocean Exploration <a class="cite" href="#ref-10">[10]</a>, processed. <a class="try" href="./#sample=noaa-3-nevada-mast">Try photo 3 in the inspection tool</a></figcaption>
+</figure>
+<ul>
+<li><strong>Enhancement improved detection on all six photos, but the scores are low.</strong> Average IoU rose from 0.002 to 0.12, and average recall from 0.002 to 0.18. Most of the marked rust was still missed.</li>
+<li><strong>The simulated scores do not carry over to real photos.</strong> The best real photo reached an IoU of 0.23, compared with 0.90 and 0.65 on the simulated images. Real lighting, rust colours and backgrounds vary much more.</li>
+<li><strong>False detections remain.</strong> Sand and tinted steel were outlined in photos 3, 4 and 7. Nothing was outlined in the control photo.</li>
+<li><strong>Contrast did not always increase.</strong> The standard deviation rose in four of the eight photos and fell in the other four.</li>
+</ul>
+<p><strong>These scores are provisional.</strong> The rust masks are rough first drafts drawn with an AI assistant (Claude) from the original photos, before the detector was run. A corrosion expert has not checked them, and changing a mask changes the scores.</p>
+</section>
+
+<section aria-labelledby="challenges-and-solutions">
+<h2 id="challenges-and-solutions">6. Challenges and Solutions</h2>
+<div class="scroll" id="table-6" tabindex="0" role="region" aria-label="Table 6"><table>
+<caption>Table 6. Challenges faced and how they were handled</caption>
+<thead><tr><th scope="col">Challenge</th><th scope="col">Cause</th><th scope="col">Solution or current status</th></tr></thead>
+<tbody>
+<tr><th scope="row">Red-brown hull paint was marked as rust</th><td>The detector uses colour, and the paint has the same hue as rust</td><td>Not fully solved. We changed our focus to bare steel, and call the result “suspected” corrosion.</td></tr>
+<tr><th scope="row">Sand and concrete were marked as rust</th><td>Their colour falls inside the rust hue range, and the first saturation limit was too low</td><td>The minimum saturation was raised from 80 to 110. This removed many false areas, but not all.</td></tr>
+<tr><th scope="row">Bright rust was missed</th><td>An upper brightness limit, added to reject glare, also rejected well-lit rust</td><td>The upper limit was removed. Glare is still rejected by the saturation limit. Red paint is outlined more often as a result.</td></tr>
+<tr><th scope="row">Suitable test photos were hard to find</th><td>Some online photos had unclear licences or unreliable corrosion labels</td><td>We drew simulated images with exact masks, then used openly licensed and public domain photos with draft masks.</td></tr>
+<tr><th scope="row">The website failed on uploaded photos that had no mask</th><td>A missing mask was passed from JavaScript to Python as the wrong empty value</td><td>The value was corrected so that Python receives None, and uploads were tested again.</td></tr>
+</tbody></table></div>
+<p>The saturation limit was chosen by looking at real photos found online, including the pier photo. The pier result is therefore an example and not an independent test. The NOAA photos were not used to choose any setting.</p>
+</section>
+
+<section aria-labelledby="conclusion">
+<h2 id="conclusion">7. Conclusion</h2>
+<p>The project produced a working system that enhances hazy underwater images and outlines suspected corrosion. <a href="#table-7">Table 7</a> compares the outcome with each objective.</p>
+<div class="scroll" id="table-7" tabindex="0" role="region" aria-label="Table 7"><table>
+<caption>Table 7. Outcome of each objective</caption>
+<thead><tr><th scope="col">Objective</th><th scope="col">Evidence</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Enhance hazy underwater images</th><td>Colour cast removed, and contrast of the real photo rose from 18.2 to 32.4</td><td>Achieved</td></tr>
+<tr><th scope="row">2. Segment and measure suspected corrosion</th><td>Regions are outlined and measured, with no false alarm on the control image</td><td>Achieved, limited by colour</td></tr>
+<tr><th scope="row">3. Evaluate the effect of enhancement</th><td>IoU rose from 0.00 to 0.90 and 0.65 on simulated images, and to an average of 0.12 on real photos</td><td>Achieved. Real-photo scores are provisional.</td></tr>
+</tbody></table></div>
+<p>Enhancement made suspected corrosion easier to detect on every test image with marked rust. The improvement was large on simulated images but small on real photos, where most rust was still missed. The system can therefore draw attention to some areas, but it is not reliable enough to replace a full inspection. Most of the improvement came from colour correction and dehazing. CLAHE helped the appearance of the image but not the detection.</p>
+<p>The system has clear limits. It detects rust colour, so red paint, sand, coral and sponges can be outlined by mistake. It misses black corrosion and rust hidden under paint or growth. An image with no outlined areas does not prove that the steel is sound.</p>
+
+<h3 id="future-improvements">Future improvements</h3>
+<ul>
+<li>Have a trained inspector mark the corrosion on more real photos, then use one set to adjust the thresholds and a separate set to test them.</li>
+<li>Use the texture measurement to help separate rough rust from smooth paint. At present it is reported but not used in the decision.</li>
+<li>Add a known scale, such as laser points on the ROV, so that area can be given in real units.</li>
+<li>Process ROV video, and compare this method with a trained deep learning model.</li>
+</ul>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<ol class="references">
+<li id="ref-1">A. Kaizer, B. Lednicka, A. Tessmer, W. Freda, J. Soszyńska-Budny, and E. Ziajka, “Use of an ROV with modulated lighting for diagnosing the technical condition of submerged port wharf structures,” <em>TransNav</em>, vol. 19, no. 2, pp. 477–482, 2025, doi: <a href="https://doi.org/10.12716/1001.19.02.17">10.12716/1001.19.02.17</a>.</li>
+<li id="ref-2">C. O. Ancuti, C. Ancuti, C. De Vleeschouwer, and P. Bekaert, “Color balance and fusion for underwater image enhancement,” <em>IEEE Trans. Image Process.</em>, vol. 27, no. 1, pp. 379–393, Jan. 2018, doi: <a href="https://doi.org/10.1109/TIP.2017.2759252">10.1109/TIP.2017.2759252</a>.</li>
+<li id="ref-3">R. C. Gonzalez and R. E. Woods, <em>Digital Image Processing</em>, 4th ed. Pearson, 2019.</li>
+<li id="ref-4">K. He, J. Sun, and X. Tang, “Single image haze removal using dark channel prior,” in <em>Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)</em>, 2009, pp. 1956–1963.</li>
+<li id="ref-5">K. He, J. Sun, and X. Tang, “Guided image filtering,” in <em>Proc. European Conf. Computer Vision (ECCV)</em>, 2010, pp. 1–14, doi: <a href="https://doi.org/10.1007/978-3-642-15549-9_1">10.1007/978-3-642-15549-9_1</a>.</li>
+<li id="ref-6">K. Zuiderveld, “Contrast limited adaptive histogram equalization,” in <em>Graphics Gems IV</em>, P. S. Heckbert, Ed. Morgan Kaufmann, 1994, pp. 474–485.</li>
+<li id="ref-7">A. A. Imran Mohd Ali et al., “Computer vision and image processing approaches for corrosion detection,” <em>J. Mar. Sci. Eng.</em>, vol. 11, no. 10, art. 1954, 2023, doi: <a href="https://doi.org/10.3390/jmse11101954">10.3390/jmse11101954</a>.</li>
+<li id="ref-8">R. M. Haralick, K. Shanmugam, and I. Dinstein, “Textural features for image classification,” <em>IEEE Trans. Syst., Man, Cybern.</em>, vol. SMC-3, no. 6, pp. 610–621, 1973, doi: <a href="https://doi.org/10.1109/TSMC.1973.4309314">10.1109/TSMC.1973.4309314</a>.</li>
+<li id="ref-9">A. Buckley, “Trefor pier underwater shot,” geograph.org.uk, via Wikimedia Commons. Licence: CC BY-SA 2.0. <a href="https://commons.wikimedia.org/wiki/File:Trefor_pier_underwater_shot_-_geograph.org.uk_-_579036.jpg">https://commons.wikimedia.org/wiki/File:Trefor_pier_underwater_shot_-_geograph.org.uk_-_579036.jpg</a>. Processed versions in this report are shared under the same licence.</li>
+<li id="ref-10">NOAA Ocean Exploration, ROV photos from Windows to the Deep 2021 (photos 1, 2 and 7) and 2025 Beyond the Blue (photos 3 to 6 and 8). Public domain. Source page of each photo: <a href="https://github.com/Jemi41/rov-corrosion-inspection/blob/main/samples/real/CREDITS.md">https://github.com/Jemi41/rov-corrosion-inspection/blob/main/samples/real/CREDITS.md</a>.</li>
+</ol>
+</section>
+</main>
+</div>
+
+<footer>
+  <p><a href="./">Open the inspection tool</a></p>
+</footer>
+<script>
+  document.getElementById("print").onclick = () => window.print();
+  // On small screens the contents list starts closed, so the report itself comes first.
+  if (matchMedia("(max-width: 62rem)").matches) document.querySelector(".contents details").open = false;
+</script>
+</body>
+</html>

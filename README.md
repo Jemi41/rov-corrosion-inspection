@@ -4,6 +4,8 @@ A website that clears up hazy underwater photos and highlights **suspected** cor
 
 **Website:** https://jemi41.github.io/rov-corrosion-inspection/
 
+**Report:** https://jemi41.github.io/rov-corrosion-inspection/report.html
+
 The Python and OpenCV code runs inside the visitor's browser with [Pyodide](https://pyodide.org), so there is no server and photos stay on the visitor's device.
 
 ## How it works
@@ -40,7 +42,8 @@ flowchart TD
 | `python/evaluate.py` | Runs a folder of images and saves pictures and a table for the report. |
 | `python/make_test_images.py` | Draws the simulated test images. |
 | `python/web.py` | Passes images between the page and `pipeline.py`. |
-| `index.html`, `style.css`, `app.js`, `worker.js` | The web page. |
+| `index.html`, `style.css`, `app.js`, `worker.js` | The inspection tool. |
+| `report.html`, `report.css`, `report/` | The report and its figures. |
 | `samples/` | Test images. Real ROV photos are in `samples/real/`. |
 | `tests/` | Automatic checks. |
 | `vendor/pyodide/` | Python, NumPy and OpenCV for the browser. Not written by us. |
