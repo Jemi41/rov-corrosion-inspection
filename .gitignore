@@ -1,6 +1,6 @@
 __pycache__/
 .pytest_cache/
 .venv/
-results/
+results*/
 private/
 /test/

@@ -1,5 +1,7 @@
 [
   {"title": "Simulated: light haze", "file": "sim-1-light-haze.png", "mask": "sim-1-light-haze-mask.png", "credit": "Computer-drawn test image with an exact corrosion mask. Not a real photo."},
+  {"title": "Real ROV photo: USS Nevada mast", "file": "real/noaa-3-nevada-mast.jpg", "mask": "real/noaa-3-nevada-mast-mask.png", "credit": "Photo: NOAA Ocean Exploration, 2025 Beyond the Blue. The mask is an unchecked first draft."},
+  {"title": "Real ROV photo: USS Nevada deck", "file": "real/noaa-4-nevada-deck.jpg", "mask": "real/noaa-4-nevada-deck-mask.png", "credit": "Photo: NOAA Ocean Exploration, 2025 Beyond the Blue. The mask is an unchecked first draft."},
   {"title": "Real photo: pier pile", "file": "real-pier-pile.jpg", "credit": "Photo by Anthony Buckley, geograph.org.uk, CC BY-SA 2.0. A real worn pile covered in growth. Nobody has marked the corrosion, so accuracy is unknown."},
   {"title": "Simulated: heavy haze", "file": "sim-2-heavy-haze.png", "mask": "sim-2-heavy-haze-mask.png", "credit": "Computer-drawn test image with an exact corrosion mask. Not a real photo."},
   {"title": "Simulated: no corrosion", "file": "sim-3-no-corrosion.png", "mask": "sim-3-no-corrosion-mask.png", "credit": "Computer-drawn control image with no corrosion, to check for false alarms."}

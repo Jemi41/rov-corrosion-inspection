@@ -41,7 +41,7 @@ flowchart TD
 | `python/make_test_images.py` | Draws the simulated test images. |
 | `python/web.py` | Passes images between the page and `pipeline.py`. |
 | `index.html`, `style.css`, `app.js`, `worker.js` | The web page. |
-| `samples/` | Test images. |
+| `samples/` | Test images. Real ROV photos are in `samples/real/`. |
 | `tests/` | Automatic checks. |
 | `vendor/pyodide/` | Python, NumPy and OpenCV for the browser. Not written by us. |
 
@@ -74,7 +74,26 @@ These are drawings with a known mask, made with the same haze model that the deh
 
 The enhanced images are closer to the clean versions by PSNR but further by SSIM, because CLAHE makes noise and local contrast stronger than in the clean scene. Enhancement here helps detection. It is not an exact reconstruction.
 
-## What we saw on real photos
+## Results on real ROV photos
+
+The detector settings were fixed before these photos were tried. Run them with `python python/evaluate.py samples/real results-real`.
+
+| Photo | Precision before → after | Recall before → after | IoU before → after | Wrongly highlighted after |
+|---|---|---|---|---|
+| noaa-1-tanker-hull | 1.00 → 0.89 | 0.01 → 0.09 | 0.01 → 0.09 | 0.5% |
+| noaa-2-tanker-seams | n/a → 0.74 | 0.00 → 0.02 | 0.00 → 0.02 | 0.3% |
+| noaa-3-nevada-mast | n/a → 0.52 | 0.00 → 0.29 | 0.00 → 0.23 | 2.9% |
+| noaa-4-nevada-deck | n/a → 0.28 | 0.00 → 0.47 | 0.00 → 0.22 | 5.6% |
+| noaa-5-nevada-turret | n/a → 0.91 | 0.00 → 0.11 | 0.00 → 0.11 | 0.2% |
+| noaa-6-yorktown-hull | n/a → n/a | n/a → n/a | n/a → n/a | n/a |
+| noaa-7-tanker-approach | n/a → 0.12 | 0.00 → 0.08 | 0.00 → 0.05 | 4.1% |
+| noaa-8-no-rust-coral | n/a → n/a | n/a → n/a | n/a → n/a | 0.0% |
+
+Over the six photos with marked rust, average IoU rises from 0.002 to 0.12 and average recall from 0.002 to 0.18. **Enhancement helped on every one, but most rust is still missed.** The method can point an inspector to some rusty areas; it cannot measure how much rust there is. Sand and pale steel tinted by the colour correction cause most false detections. The rust-free control gave none.
+
+The masks are rough, unchecked first drafts. Sources and credits are in [samples/real/CREDITS.md](samples/real/CREDITS.md).
+
+## What we saw on other photos
 
 There is no training: the detector uses fixed colour rules. The default thresholds were adjusted by looking at 11 pictures found online, nine of them real underwater photos. None has a trustworthy corrosion mask, so **these are observations, not accuracy figures**.
 

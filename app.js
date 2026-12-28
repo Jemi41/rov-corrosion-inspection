@@ -32,7 +32,7 @@ let pick = 0;          // number of the newest image choice
 
 // Browsers keep old copies of files for a while. Raise this number here and in
 // index.html after changing a file, so visitors never mix old and new versions.
-const VERSION = 5;
+const VERSION = 6;
 const worker = new Worker(`worker.js?v=${VERSION}`, { type: "module" });
 const say = (text) => { $("notice").textContent = text; };
 
@@ -352,7 +352,7 @@ $("reset").onclick = () => {
 $("split").oninput = (e) => stage.style.setProperty("--split", `${e.target.value}%`);
 $("show").onchange = $("show-truth").onchange = () => { if (photo) drawStage(); };
 
-const samples = await fetch("samples/samples.json").then((r) => r.json());
+const samples = await fetch(`samples/samples.json?v=${VERSION}`).then((r) => r.json());
 $("sample").append(new Option("Your own photo", "", false, false));
 $("sample").options[0].hidden = true;
 samples.forEach((s, n) => $("sample").append(new Option(s.title, n)));
