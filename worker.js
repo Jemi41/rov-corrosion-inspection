@@ -29,7 +29,8 @@ onmessage = async ({ data }) => {
   try {
     const web = await ready;
     const { id, pixels, width, height, mask, settings } = data;
-    const proxy = web.process(pixels, width, height, mask ?? null, JSON.stringify(settings));
+    // Pyodide turns undefined into Python's None (null becomes a different object).
+    const proxy = web.process(pixels, width, height, mask ?? undefined, JSON.stringify(settings));
     const [report, ...images] = proxy.toJs();
     proxy.destroy();
     postMessage({ type: "result", id, report: JSON.parse(report), images });
