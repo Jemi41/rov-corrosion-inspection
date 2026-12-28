@@ -1,4 +1,4 @@
-# Underwater Image Enhancement for ROV-Based Corrosion Inspection
+# Underwater Image Dehazing and Suspected Corrosion Segmentation for ROV Inspection
 
 A website that clears up hazy underwater photos and highlights **suspected** corrosion for an inspector to check. Group project for BERR4723 Digital Image Processing.
 
